@@ -162,7 +162,38 @@ body {
   transition: border-color 0.15s, color 0.15s;
 }
 .add-cal-btn:hover { border-color: #c8a96e; color: #1a1814; }
-.when-row { padding-top: 0; }
+/* ── Date picker ── */
+.date-pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #ddd8cc;
+  border-radius: 8px;
+  padding: 0 8px;
+  background: #faf9f6;
+  min-height: 38px;
+}
+.date-pick.has-date { border-color: #c8a96e; background: #fff; }
+.date-pick-icon { font-size: 14px; }
+.date-pick input[type="date"] {
+  border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: #1a1814;
+  outline: none;
+  padding: 8px 0;
+  min-width: 0;
+}
+/* Empty native date fields show mm/dd/yyyy; hide that and show "Any date" instead (the field still opens the picker). */
+.date-pick:not(.has-date) input[type="date"] { color: transparent; width: 110px; position: relative; z-index: 1; }
+.date-pick-placeholder { position: absolute; left: 30px; font-size: 14px; color: #888; pointer-events: none; }
+.date-pick-clear {
+  border: none; background: transparent; color: #888; font-size: 18px; line-height: 1;
+  cursor: pointer; padding: 0 2px;
+}
+.date-pick-clear:hover { color: #1a1814; }
 
 /* ── Category Pills ── */
 .cats {

@@ -8,10 +8,10 @@ function FilterBar({
   onSearchChange,
   sortBy,
   onSortChange,
-  whenOptions = [],
-  when = 'All dates',
-  onWhenChange = () => {},
+  selectedDate = '',
+  onDateChange = () => {},
 }) {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
   return (
     <>
       <div className="controls">
@@ -23,6 +23,22 @@ function FilterBar({
             value={searchQuery}
             onChange={e => onSearchChange(e.target.value)}
           />
+        </div>
+        <div className={`date-pick${selectedDate ? ' has-date' : ''}`}>
+          <span className="date-pick-icon" aria-hidden="true">📅</span>
+          <input
+            type="date"
+            aria-label="Pick a date"
+            value={selectedDate}
+            min={today}
+            onChange={e => onDateChange(e.target.value)}
+          />
+          {!selectedDate && <span className="date-pick-placeholder">Any date</span>}
+          {selectedDate && (
+            <button type="button" className="date-pick-clear" aria-label="Show all dates" onClick={() => onDateChange('')}>
+              ×
+            </button>
+          )}
         </div>
         <select
           className="sort-select"
@@ -47,19 +63,6 @@ function FilterBar({
         ))}
       </div>
 
-      {whenOptions.length > 0 && (
-        <div className="cats when-row" aria-label="Filter by date">
-          {whenOptions.map(opt => (
-            <button
-              key={opt}
-              className={`cat-btn when-btn${when === opt ? ' active' : ''}`}
-              onClick={() => onWhenChange(opt)}
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
-      )}
     </>
   );
 }

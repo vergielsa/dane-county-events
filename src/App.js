@@ -8,7 +8,6 @@ import DonateModal from './components/DonateModal';
 import SubmitEventModal, { SubmitSuccessModal } from './components/SubmitEventModal';
 import VenueRequestModal, { VenueRequestSuccessModal } from './components/VenueRequestModal';
 import { fetchAllEvents, fetchLocalEvents } from './api/localApi';
-import { WHEN_OPTIONS, getDateRange } from './utils/dateRanges';
 import './App.css';
 
 const CATEGORIES = ['All', 'Ticketmaster', 'Bars & Dives', 'Community'];
@@ -18,7 +17,7 @@ function App() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('date');
-  const [when, setWhen] = useState('All dates');
+  const [selectedDate, setSelectedDate] = useState(''); // '' = all dates, else YYYY-MM-DD (Chicago)
   const [currentPage, setCurrentPage] = useState(1);
 
   const [showBanner, setShowBanner] = useState(true);
@@ -49,13 +48,13 @@ function App() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeCategory, sortBy, when]);
+  }, [activeCategory, sortBy, selectedDate]);
 
   const fetchEvents = useCallback(async () => {
     setLoading(true);
     setErrors([]);
 
-    const range = getDateRange(when) || {};
+    const range = selectedDate ? { from: selectedDate, to: selectedDate } : {};
     let result;
 
     // All and Ticketmaster both use /api/events/all (which includes TM events)
@@ -86,7 +85,7 @@ function App() {
     setDisplayTotal(result.total);
     setDisplayTotalPages(result.totalPages);
     setLoading(false);
-  }, [currentPage, activeCategory, debouncedSearch, sortBy, when]);
+  }, [currentPage, activeCategory, debouncedSearch, sortBy, selectedDate]);
 
   useEffect(() => {
     fetchEvents();
@@ -139,9 +138,8 @@ function App() {
         onSearchChange={setSearchQuery}
         sortBy={sortBy}
         onSortChange={setSortBy}
-        whenOptions={WHEN_OPTIONS}
-        when={when}
-        onWhenChange={setWhen}
+        selectedDate={selectedDate}
+        onDateChange={setSelectedDate}
       />
       <main className="main">
         {loading && <p className="status-msg">Loading events...</p>}
@@ -157,7 +155,7 @@ function App() {
               <strong>{displayTotal}</strong> event{displayTotal !== 1 ? 's' : ''} in{' '}
               <strong>{activeCategory === 'All' ? 'all categories' : activeCategory}</strong>
               {' '}near Madison, WI
-              {when !== 'All dates' && <> &middot; <strong>{when.toLowerCase()}</strong></>}
+              {selectedDate && <> &middot; <strong>{new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</strong></>}
             </p>
             <EventGrid events={displayedEvents} />
             <Pagination
