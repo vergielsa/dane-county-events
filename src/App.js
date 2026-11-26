@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Header from './components/Header';
+import InstallPrompt from './components/InstallPrompt';
 import DonateBanner from './components/DonateBanner';
 import FilterBar from './components/FilterBar';
 import EventGrid from './components/EventGrid';
@@ -105,6 +106,7 @@ function App() {
   return (
     <div className="app">
       <Header onSubmitClick={() => setShowSubmitModal(true)} onRequestVenue={() => setShowVenueRequestModal(true)} />
+      <InstallPrompt />
       {showBanner && (
         <DonateBanner
           onDismiss={() => setShowBanner(false)}
