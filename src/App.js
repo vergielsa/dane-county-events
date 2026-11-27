@@ -15,6 +15,11 @@ const BASE_CATEGORIES = ['All', 'Music'];
 const BAR_NIGHTS = 'Bar Nights';
 const PAGE_SIZE = 50;
 
+// First page of events, built into the page by the Netlify edge function (netlify/edge-functions/home.js).
+// Lets the first screen appear without waiting on the backend; the app still fetches fresh data right after.
+const INITIAL = (typeof window !== 'undefined' && window.__INITIAL_EVENTS__
+  && Array.isArray(window.__INITIAL_EVENTS__.events)) ? window.__INITIAL_EVENTS__ : null;
+
 function App() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -37,11 +42,13 @@ function App() {
   const [showVenueRequestModal, setShowVenueRequestModal] = useState(false);
   const [showVenueRequestSuccessModal, setShowVenueRequestSuccessModal] = useState(false);
 
-  const [displayedEvents, setDisplayedEvents] = useState([]);
-  const [displayTotal, setDisplayTotal] = useState(0);
-  const [displayTotalPages, setDisplayTotalPages] = useState(1);
+  const [displayedEvents, setDisplayedEvents] = useState(INITIAL ? INITIAL.events : []);
+  const [displayTotal, setDisplayTotal] = useState(INITIAL ? INITIAL.total : 0);
+  const [displayTotalPages, setDisplayTotalPages] = useState(INITIAL ? INITIAL.totalPages : 1);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!INITIAL);
+  // When the first screen came pre-filled, refresh it quietly (no "Loading events..." flash)
+  const quietFirstFetch = useRef(!!INITIAL);
   const [errors, setErrors] = useState([]);
 
   const searchTimer = useRef(null);
@@ -61,7 +68,9 @@ function App() {
   }, [activeCategory, sortBy, selectedDate, barType]);
 
   const fetchEvents = useCallback(async () => {
-    setLoading(true);
+    const quiet = quietFirstFetch.current;
+    if (quiet) quietFirstFetch.current = false;
+    else setLoading(true);
     setErrors([]);
 
     const range = selectedDate ? { from: selectedDate, to: selectedDate } : {};
@@ -91,6 +100,8 @@ function App() {
       });
     }
 
+    // A failed quiet refresh keeps the pre-filled first page instead of blanking it
+    if (quiet && !result.events.length) { setLoading(false); return; }
     setDisplayedEvents(result.events);
     setDisplayTotal(result.total);
     setDisplayTotalPages(result.totalPages);
