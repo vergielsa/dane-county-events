@@ -36,6 +36,7 @@ function EventCard({ event }) {
   return (
     <div
       className={`event-card${event.url ? ' event-card-linked' : ''}`}
+      data-event-id={event.id}
       onClick={handleClick}
       role={event.url ? 'link' : undefined}
       tabIndex={event.url ? 0 : undefined}

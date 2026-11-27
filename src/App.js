@@ -15,7 +15,9 @@ const BASE_CATEGORIES = ['All', 'Music'];
 const BAR_NIGHTS = 'Bar Nights';
 const PAGE_SIZE = 50;
 
-// First page of events, built into the page by the Netlify edge function (netlify/edge-functions/home.js).
+// First page of events, built into the page by the Netlify edge functions (netlify/edge-functions/home.js and
+// event.js). On an event link (/event/...) it also carries `from` (the event's date) and `focusId`: the list starts
+// on that day and the page scrolls to the event. Changing any filter returns to the normal list at "/".
 // Lets the first screen appear without waiting on the backend; the app still fetches fresh data right after.
 const INITIAL = (typeof window !== 'undefined' && window.__INITIAL_EVENTS__
   && Array.isArray(window.__INITIAL_EVENTS__.events)) ? window.__INITIAL_EVENTS__ : null;
@@ -49,6 +51,9 @@ function App() {
   const [loading, setLoading] = useState(!INITIAL);
   // When the first screen came pre-filled, refresh it quietly (no "Loading events..." flash)
   const quietFirstFetch = useRef(!!INITIAL);
+  // Event links: list starts on the event's day until the visitor changes a filter
+  const [startFrom, setStartFrom] = useState(INITIAL && INITIAL.from ? INITIAL.from : '');
+  const filtersTouched = useRef(false);
   const [errors, setErrors] = useState([]);
 
   const searchTimer = useRef(null);
@@ -67,13 +72,35 @@ function App() {
     setCurrentPage(1);
   }, [activeCategory, sortBy, selectedDate, barType]);
 
+  // Any filter change after load leaves the event link and goes back to the normal list
+  useEffect(() => {
+    if (!filtersTouched.current) { filtersTouched.current = true; return; }
+    if (startFrom) {
+      setStartFrom('');
+      if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
+    }
+  }, [activeCategory, sortBy, selectedDate, barType, debouncedSearch]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Event links: scroll to the event and give it a brief highlight
+  useEffect(() => {
+    if (!INITIAL || !INITIAL.focusId) return;
+    const t = setTimeout(() => {
+      const el = [...document.querySelectorAll('[data-event-id]')].find(n => n.getAttribute('data-event-id') === String(INITIAL.focusId));
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('event-focus');
+      setTimeout(() => el.classList.remove('event-focus'), 2500);
+    }, 300);
+    return () => clearTimeout(t);
+  }, []);
+
   const fetchEvents = useCallback(async () => {
     const quiet = quietFirstFetch.current;
     if (quiet) quietFirstFetch.current = false;
     else setLoading(true);
     setErrors([]);
 
-    const range = selectedDate ? { from: selectedDate, to: selectedDate } : {};
+    const range = selectedDate ? { from: selectedDate, to: selectedDate } : (startFrom ? { from: startFrom } : {});
     let result;
 
     if (activeCategory === BAR_NIGHTS) {
@@ -106,7 +133,7 @@ function App() {
     setDisplayTotal(result.total);
     setDisplayTotalPages(result.totalPages);
     setLoading(false);
-  }, [currentPage, activeCategory, debouncedSearch, sortBy, selectedDate, barType]);
+  }, [currentPage, activeCategory, debouncedSearch, sortBy, selectedDate, barType, startFrom]);
 
   useEffect(() => {
     fetchEvents();

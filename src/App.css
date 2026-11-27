@@ -247,6 +247,7 @@ body {
 }
 
 /* ── Event Card ── */
+.event-card.event-focus { box-shadow: 0 0 0 3px #f4d03f, 0 6px 18px rgba(0,0,0,0.12); }
 .event-card {
   background: #fff;
   border-radius: 12px;

@@ -1,0 +1,2 @@
+# Individual event links open the normal app page (the edge function adds the event details)
+/event/*  /index.html  200
