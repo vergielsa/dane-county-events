@@ -78,6 +78,7 @@ function App() {
     if (startFrom) {
       setStartFrom('');
       if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
+      document.title = 'Dane County Events – Live Music, Trivia & Karaoke in Madison, WI';
     }
   }, [activeCategory, sortBy, selectedDate, barType, debouncedSearch]); // eslint-disable-line react-hooks/exhaustive-deps
 
