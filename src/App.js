@@ -8,10 +8,10 @@ import Pagination from './components/Pagination';
 import DonateModal from './components/DonateModal';
 import SubmitEventModal, { SubmitSuccessModal } from './components/SubmitEventModal';
 import VenueRequestModal, { VenueRequestSuccessModal } from './components/VenueRequestModal';
-import { fetchAllEvents, fetchLocalEvents, fetchBarEvents, fetchBarNightsStatus } from './api/localApi';
+import { fetchAllEvents, fetchBarEvents, fetchBarNightsStatus } from './api/localApi';
 import './App.css';
 
-const BASE_CATEGORIES = ['All', 'Music', 'Community'];
+const BASE_CATEGORIES = ['All', 'Music'];
 const BAR_NIGHTS = 'Bar Nights';
 const PAGE_SIZE = 50;
 
@@ -78,25 +78,14 @@ function App() {
         from: range.from,
         to: range.to,
       });
-    } else if (activeCategory === 'All' || activeCategory === 'Music') {
-      // All and Music use /api/events/all (Music includes the music venues and Ticketmaster)
+    } else {
+      // All and Music use /api/events/all (Music includes the music venues, Ticketmaster and community submissions)
       result = await fetchAllEvents({
         page: currentPage,
         limit: PAGE_SIZE,
         search: debouncedSearch,
         sort: sortBy,
         category: activeCategory,
-        from: range.from,
-        to: range.to,
-      });
-    } else {
-      // Community uses /api/events/submitted (local only)
-      result = await fetchLocalEvents({
-        page: currentPage,
-        limit: PAGE_SIZE,
-        category: activeCategory,
-        search: debouncedSearch,
-        sort: sortBy,
         from: range.from,
         to: range.to,
       });

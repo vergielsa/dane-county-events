@@ -49,6 +49,9 @@ function EventCard({ event }) {
             {(event.ticketmaster || event.source === 'Ticketmaster') && (
               <span className="event-cat-badge cat-ticketmaster">Ticketmaster</span>
             )}
+            {event.communitySubmission && (
+              <span className="event-cat-badge cat-community">Community submission</span>
+            )}
           </span>
           <span className="event-price">{event.price}</span>
         </div>

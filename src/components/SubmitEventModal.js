@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
 import { submitEvent } from '../api/localApi';
 
-const CATEGORIES = ['Music', 'Community'];
+// Submissions go in Music or one of the Bar Nights types; they show a "Community submission" tag.
+const BAR_TYPES = ['Trivia', 'Bingo', 'Karaoke', 'DJ & Dance', 'Drag & LGBTQ+', 'Games & Other'];
+const CATEGORY_OPTIONS = [
+  { value: 'Music', label: 'Music' },
+  ...BAR_TYPES.map(t => ({ value: `Bar Nights|${t}`, label: `Bar Nights: ${t}` })),
+];
 
 const EMPTY_FORM = {
   title: '',
-  category: 'Community',
+  category: 'Music',
   venue: '',
   date: '',
   time: '',
@@ -27,7 +32,8 @@ function SubmitEventModal({ onClose, onSuccess }) {
     setError('');
     setLoading(true);
     try {
-      await submitEvent(form);
+      const [category, barType] = form.category.split('|');
+      await submitEvent({ ...form, category, ...(barType ? { barType } : {}) });
       onSuccess();
     } catch (err) {
       setError(err.message);
@@ -62,7 +68,7 @@ function SubmitEventModal({ onClose, onSuccess }) {
             <div className="form-field">
               <label>Category *</label>
               <select name="category" value={form.category} onChange={handleChange}>
-                {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                {CATEGORY_OPTIONS.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
             </div>
             <div className="form-field">
