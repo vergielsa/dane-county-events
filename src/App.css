@@ -311,6 +311,12 @@ body {
 .acc-ticketmaster { background: #026cdf; }
 .cat-bars { background: #fef9e7; color: #7d6608; }
 .acc-bars { background: #f4d03f; }
+.cat-barnights { background: #fdf4ff; color: #7e22ce; }
+.acc-barnights { background: #a855f7; }
+
+/* Bar Nights type chips (second row under the category pills) */
+.sub-cats { padding-top: 0; border-bottom: 1px solid #e8e3d8; }
+.sub-cat-btn { font-size: 12px; padding: 4px 12px; }
 
 /* ── Category Colors ── */
 .cat-music  { background: #fef3e2; color: #a06b00; }

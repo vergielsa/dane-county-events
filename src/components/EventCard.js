@@ -12,6 +12,7 @@ const CATEGORY_CLASS = {
   Ticketmaster:   'ticketmaster',
   'Bars & Dives': 'bars',
   Community:      'community',
+  'Bar Nights':   'barnights',
 };
 
 function formatDate(dateStr) {
@@ -43,7 +44,7 @@ function EventCard({ event }) {
       <div className={`event-card-accent acc-${cc}`} />
       <div className="event-card-body">
         <div className="event-card-top">
-          <span className={`event-cat-badge cat-${cc}`}>{event.category}</span>
+          <span className={`event-cat-badge cat-${cc}`}>{event.barType || event.category}</span>
           <span className="event-price">{event.price}</span>
         </div>
         <div className="event-title">{event.title}</div>

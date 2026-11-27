@@ -10,6 +10,9 @@ function FilterBar({
   onSortChange,
   selectedDate = '',
   onDateChange = () => {},
+  subTypes = null,
+  activeSubType = 'All',
+  onSubTypeChange = () => {},
 }) {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
   return (
@@ -63,6 +66,19 @@ function FilterBar({
         ))}
       </div>
 
+      {subTypes && (
+        <div className="cats sub-cats">
+          {subTypes.map(t => (
+            <button
+              key={t}
+              className={`cat-btn sub-cat-btn${activeSubType === t ? ' active' : ''}`}
+              onClick={() => onSubTypeChange(t)}
+            >
+              {t === 'All' ? 'All bar nights' : t}
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 }

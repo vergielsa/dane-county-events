@@ -48,6 +48,42 @@ export async function fetchLocalEvents({ page = 1, limit = 50, category = 'All',
   }
 }
 
+// Bar Nights (trivia, bingo, karaoke, DJ, drag, games). Separate backend endpoint with its own on/off switch.
+export async function fetchBarNightsStatus() {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/bar-events/status`);
+    if (!res.ok) return { enabled: false, types: [] };
+    const data = await res.json();
+    return { enabled: !!data.enabled, types: data.types || [] };
+  } catch (err) {
+    return { enabled: false, types: [] };
+  }
+}
+
+export async function fetchBarEvents({ page = 1, limit = 50, type = 'All', search = '', sort = 'date', from = '', to = '' } = {}) {
+  try {
+    const params = new URLSearchParams({ page, limit, sort });
+    if (type && type !== 'All') params.set('type', type);
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    if (search) params.set('search', search);
+
+    const res = await fetch(`${BACKEND_URL}/api/bar-events?${params}`);
+    if (!res.ok) throw new Error(`Backend error: ${res.status}`);
+    const data = await res.json();
+    return {
+      events: data.events || [],
+      total: data.total || 0,
+      page: data.page || 1,
+      totalPages: data.totalPages || 1,
+      pageSize: data.pageSize || 50,
+    };
+  } catch (err) {
+    console.error('Bar Nights fetch failed:', err);
+    return { events: [], total: 0, page: 1, totalPages: 1, pageSize: 50 };
+  }
+}
+
 export async function submitEvent(eventData) {
   const res = await fetch(`${BACKEND_URL}/api/events/submit`, {
     method: 'POST',
