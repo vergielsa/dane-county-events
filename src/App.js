@@ -11,7 +11,7 @@ import VenueRequestModal, { VenueRequestSuccessModal } from './components/VenueR
 import { fetchAllEvents, fetchLocalEvents, fetchBarEvents, fetchBarNightsStatus } from './api/localApi';
 import './App.css';
 
-const BASE_CATEGORIES = ['All', 'Ticketmaster', 'Bars & Dives', 'Community'];
+const BASE_CATEGORIES = ['All', 'Music', 'Community'];
 const BAR_NIGHTS = 'Bar Nights';
 const PAGE_SIZE = 50;
 
@@ -78,8 +78,8 @@ function App() {
         from: range.from,
         to: range.to,
       });
-    } else if (activeCategory === 'All' || activeCategory === 'Ticketmaster') {
-      // All and Ticketmaster both use /api/events/all (which includes TM events)
+    } else if (activeCategory === 'All' || activeCategory === 'Music') {
+      // All and Music use /api/events/all (Music includes the music venues and Ticketmaster)
       result = await fetchAllEvents({
         page: currentPage,
         limit: PAGE_SIZE,
@@ -90,7 +90,7 @@ function App() {
         to: range.to,
       });
     } else {
-      // Bars & Dives and Community use /api/events/submitted (local only)
+      // Community uses /api/events/submitted (local only)
       result = await fetchLocalEvents({
         page: currentPage,
         limit: PAGE_SIZE,

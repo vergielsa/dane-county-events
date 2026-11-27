@@ -311,6 +311,7 @@ body {
 .acc-ticketmaster { background: #026cdf; }
 .cat-bars { background: #fef9e7; color: #7d6608; }
 .acc-bars { background: #f4d03f; }
+.event-badges { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .cat-barnights { background: #fdf4ff; color: #7e22ce; }
 .acc-barnights { background: #a855f7; }
 

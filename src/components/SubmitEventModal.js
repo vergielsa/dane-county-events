@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { submitEvent } from '../api/localApi';
 
-const CATEGORIES = ['Bars & Dives', 'Community'];
+const CATEGORIES = ['Music', 'Community'];
 
 const EMPTY_FORM = {
   title: '',
