@@ -36,7 +36,15 @@ export function toSchemaEvent(e) {
     location: {
       '@type': 'Place',
       name: e.venue || 'Dane County, WI',
-      address: { '@type': 'PostalAddress', addressRegion: 'WI', addressCountry: 'US' },
+      address: {
+        '@type': 'PostalAddress',
+        ...(e.address && e.address.street ? { streetAddress: e.address.street } : {}),
+        ...(e.address && e.address.city ? { addressLocality: e.address.city } : {}),
+        addressRegion: 'WI',
+        addressCountry: 'US',
+      },
+      ...(typeof e.lat === 'number' && typeof e.lng === 'number'
+        ? { geo: { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lng } } : {}),
     },
     description: `${e.barType || e.category || 'Event'} at ${e.venue || 'Dane County, WI'}`,
     url: e.url || SITE,

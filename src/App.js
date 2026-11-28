@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import Header from './components/Header';
 import InstallPrompt from './components/InstallPrompt';
 import DonateBanner from './components/DonateBanner';
@@ -10,6 +10,8 @@ import SubmitEventModal, { SubmitSuccessModal } from './components/SubmitEventMo
 import VenueRequestModal, { VenueRequestSuccessModal } from './components/VenueRequestModal';
 import { fetchAllEvents, fetchBarEvents, fetchBarNightsStatus } from './api/localApi';
 import './App.css';
+// Map view loads only when someone opens it (keeps Leaflet out of the first page load)
+const MapView = lazy(() => import('./components/MapView'));
 
 const BASE_CATEGORIES = ['All', 'Music'];
 const BAR_NIGHTS = 'Bar Nights';
@@ -51,6 +53,8 @@ function App() {
   const [loading, setLoading] = useState(!INITIAL);
   // When the first screen came pre-filled, refresh it quietly (no "Loading events..." flash)
   const quietFirstFetch = useRef(!!INITIAL);
+  // List (default) or Map
+  const [view, setView] = useState('list');
   // Event links: list starts on the event's day until the visitor changes a filter
   const [startFrom, setStartFrom] = useState(INITIAL && INITIAL.from ? INITIAL.from : '');
   const filtersTouched = useRef(false);
@@ -204,20 +208,40 @@ function App() {
         )}
         {!loading && (
           <>
+            <div className="results-row">
             <p className="results-bar">
               <strong>{displayTotal}</strong> event{displayTotal !== 1 ? 's' : ''} in{' '}
               <strong>{activeCategory === 'All' ? 'all categories' : activeCategory === BAR_NIGHTS && barType !== 'All' ? `${BAR_NIGHTS}: ${barType}` : activeCategory}</strong>
               {' '}near Madison, WI
               {selectedDate && <> &middot; <strong>{new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</strong></>}
             </p>
-            <EventGrid events={displayedEvents} />
-            <Pagination
-              page={currentPage}
-              totalPages={displayTotalPages}
-              total={displayTotal}
-              pageSize={PAGE_SIZE}
-              onPageChange={handlePageChange}
-            />
+            <div className="view-toggle" role="group" aria-label="View">
+              <button type="button" className={`view-btn${view === 'list' ? ' active' : ''}`} onClick={() => setView('list')}>List</button>
+              <button type="button" className={`view-btn${view === 'map' ? ' active' : ''}`} onClick={() => setView('map')}>Map</button>
+            </div>
+            </div>
+            {view === 'map' ? (
+              <Suspense fallback={<p className="status-msg">Loading map…</p>}>
+                <MapView
+                  category={activeCategory}
+                  type={activeCategory === BAR_NIGHTS ? barType : 'All'}
+                  search={debouncedSearch}
+                  date={selectedDate}
+                  onShowVenue={name => { setSearchQuery(name); setView('list'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                />
+              </Suspense>
+            ) : (
+              <>
+                <EventGrid events={displayedEvents} />
+                <Pagination
+                  page={currentPage}
+                  totalPages={displayTotalPages}
+                  total={displayTotal}
+                  pageSize={PAGE_SIZE}
+                  onPageChange={handlePageChange}
+                />
+              </>
+            )}
           </>
         )}
       </main>

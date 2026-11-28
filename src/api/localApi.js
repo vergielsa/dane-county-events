@@ -94,3 +94,20 @@ export async function submitEvent(eventData) {
   if (!res.ok) throw new Error(data.error || 'Submission failed');
   return data;
 }
+
+// Map view: the current filter's events grouped by venue ({ venues:[{venue,lat,lng,address,total,events}], mapped, unmapped })
+export async function fetchMapEvents({ category = 'All', type = 'All', search = '', from = '', to = '' } = {}) {
+  try {
+    const params = new URLSearchParams({ category });
+    if (type && type !== 'All') params.set('type', type);
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    if (search) params.set('search', search);
+    const res = await fetch(`${BACKEND_URL}/api/events/map?${params}`);
+    if (!res.ok) throw new Error(`Backend error: ${res.status}`);
+    const data = await res.json();
+    return { venues: data.venues || [], mapped: data.mapped || 0, unmapped: data.unmapped || 0, error: null };
+  } catch (err) {
+    return { venues: [], mapped: 0, unmapped: 0, error: err.message };
+  }
+}
