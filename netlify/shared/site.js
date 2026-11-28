@@ -24,18 +24,50 @@ export function chicagoOffset(date) {
   }
 }
 
+// Performer: "Live Music: Two County Lines" → "Two County Lines"; "Trivia with KJ Niki" → "KJ Niki";
+// otherwise the event title (Google accepts the act/event name).
+function performerName(title) {
+  const t = String(title || '').trim();
+  const colon = t.match(/^(?:live music|music|concert|show)\s*[:\-–]\s*(.+)$/i);
+  if (colon) return colon[1].trim();
+  const withHost = t.match(/\b(?:with|featuring|feat\.?|ft\.?)\s+(.+)$/i);
+  if (withHost) return withHost[1].trim();
+  return t;
+}
+
+// "Free" → 0; "$15", "$10-$20", "$10 Cover at Door" → lowest number; anything else → null
+function priceNumber(price) {
+  const p = String(price || '').trim();
+  if (/^free\b|no cover/i.test(p)) return 0;
+  const m = p.match(/\$\s*(\d+(?:\.\d{1,2})?)/);
+  return m ? Number(m[1]) : null;
+}
+
+// Fields Search Console asked for (Nov 28, 2026): image, endDate, organizer, performer, offers.
 export function toSchemaEvent(e) {
   if (!e || !e.title || !/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) return null;
   const t = to24(e.time);
+  const offset = chicagoOffset(e.date);
+  let endDate = e.date;
+  if (t) {
+    // No end times in the source data: assume a 3-hour event (same-day cap at 23:59)
+    const [h, m] = t.split(':').map(Number);
+    const endMin = Math.min(h * 60 + m + 180, 23 * 60 + 59);
+    endDate = `${e.date}T${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}:00${offset}`;
+  }
+  const venue = e.venue || 'Dane County, WI';
+  const link = e.url || SITE;
+  const price = priceNumber(e.price);
   const ev = {
     '@type': 'Event',
     name: e.title,
-    startDate: t ? `${e.date}T${t}:00${chicagoOffset(e.date)}` : e.date,
+    startDate: t ? `${e.date}T${t}:00${offset}` : e.date,
+    endDate,
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: {
       '@type': 'Place',
-      name: e.venue || 'Dane County, WI',
+      name: venue,
       address: {
         '@type': 'PostalAddress',
         ...(e.address && e.address.street ? { streetAddress: e.address.street } : {}),
@@ -46,12 +78,18 @@ export function toSchemaEvent(e) {
       ...(typeof e.lat === 'number' && typeof e.lng === 'number'
         ? { geo: { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lng } } : {}),
     },
-    description: `${e.barType || e.category || 'Event'} at ${e.venue || 'Dane County, WI'}`,
-    url: e.url || SITE,
+    image: [`${SITE}/icon-512.png`],
+    description: `${e.barType || e.category || 'Event'} at ${venue}`,
+    url: link,
+    organizer: { '@type': 'Organization', name: venue, url: link },
+    performer: { '@type': 'PerformingGroup', name: performerName(e.title) },
+    offers: {
+      '@type': 'Offer',
+      url: link,
+      availability: 'https://schema.org/InStock',
+      ...(price !== null ? { price, priceCurrency: 'USD' } : {}),
+    },
   };
-  if (/^free$/i.test(String(e.price || '').trim())) {
-    ev.offers = { '@type': 'Offer', price: 0, priceCurrency: 'USD', url: e.url || SITE };
-  }
   return ev;
 }
 
